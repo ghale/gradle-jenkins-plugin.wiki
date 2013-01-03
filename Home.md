@@ -1,7 +1,12 @@
-gradle-jenkins-plugin
-=====================
-
 This plugin allows you to maintain jenkins job configurations in source control and apply them to a Jenkins server via gradle.  Jobs can be stored as straight xml files, xml strings, or as markup builder closures.  Job templates can be defined that can then be manipulated in Groovy XmlSlurper fashion such that multiple jobs can be generated off of a single template definition.
+
+# Adding the Plugin
+`buildscript {
+        repositories { mavenCentral() }
+        dependencies {
+                classpath('com.terrafolio:gradle-jenkins-plugin:0.1.0')
+        }
+}`
 
 Examples
 ========
