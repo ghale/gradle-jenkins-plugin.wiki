@@ -39,7 +39,7 @@ This first example shows a very simple case where the jenkins job is stored as a
 	}
 	        			
 	
-The following gradle file demonstrates the use of templates.  It uses a single template xml file (downloaded straight from <JOB_URL>/api/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to disable the job, set a custom workspace, set the repository url, and set the branch name. 
+The following gradle file demonstrates the use of templates.  It uses a single template xml file (downloaded straight from <JOB_URL>/api/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
 
 	apply plugin: 'jenkins'
 	
