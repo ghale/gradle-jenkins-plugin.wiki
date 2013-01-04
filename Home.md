@@ -95,7 +95,7 @@ The following conventions are added by this plugin:
 	- **servers** - Definitions of jenkins servers where jobs can be applied.  Each named server can define several fields: 
 		- **url** - The url to the jenkins instance. 
 		- **username** - The username to use (must have admin privileges). (Optional)
-		- **password** - The password to use. (Optional
+		- **password** - The password to use. (Optional)
 		- **secure** - Whether or not the server is secured (requiring username and password).  If username and password are not defined, and secure is set to true, they will be prompted for on the console.  If no console is available, an exception will be thrown.  In the event that the secure field is set to false, empty values for username and password are allowed and no prompting will occur. (Optional, default = true)
   
 	- **templates** - Definitions of jobs that can be used as templates for concrete jobs.  Each named template defines one field:
