@@ -87,7 +87,7 @@ The following gradle file demonstrates the use of templates.  It uses a single t
 
 Configuration
 =============
-The following conventions are added
+The following conventions are added by this plugin:
 
 - **jenkins** - The main configuration closure contains servers, templates, jobs and (optionally) a defaultServer definition.
 	- **defaultServer** - The default server to use when a job does not specify a server.  If a defaultServer is not defined, then each job must specify the server it should be applied to. (Optional)
