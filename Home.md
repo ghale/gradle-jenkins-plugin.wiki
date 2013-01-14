@@ -114,5 +114,10 @@ The plugin applies two tasks to the project.  Both tasks operate on all defined 
 - **updateJenkinsJobs** - Creates or updates jobs on the server(s).  
 - **deleteJenkinsJobs** - Deletes the jobs from the server(s).  
 
+0.2.0 Roadmap
+=============
+- Add support for filtering jobs to operate against (instead of all jobs all the time).
+- Add support for filtering servers to operate against (instead of all servers all the time).
+ 
 
               
