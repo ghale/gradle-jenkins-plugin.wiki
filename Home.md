@@ -102,7 +102,7 @@ The following conventions are added by this plugin:
 		- **xml** - The config.xml to use as a template for defining jobs.  This field can accept a String, a File, or a Groovy MarkupBuilder closure.
   
 	- **jobs** - Definitions of concrete jobs.  Each named job defines several fields:
-		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer. (Optional) 
+		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the job to be applied to multiple servers.  (Optional) 
 		- **definition** - The definition of the actual job.  This closure defines the following fields:
 			- **name** - The name of the job on the Jenkins server. 
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
