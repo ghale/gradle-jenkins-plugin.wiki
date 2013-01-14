@@ -1,6 +1,6 @@
 This plugin allows you to maintain jenkins job configurations in source control and apply them to a Jenkins server via gradle.  Jobs can be stored as straight xml files, xml strings, or as markup builder closures.  Job templates can be defined that can then be manipulated in Groovy XmlSlurper fashion such that multiple jobs can be generated off of a single template definition.
 
-Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control.  Optionally, the xml could be manipulated at runtime to customize the job based on values from the gradle configuration.  Additionally, purely programmatic configuration of a job is also possible (ie without the use of stored xml).
+Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control. The xml could then be manipulated at runtime to customize the job based on values from the gradle configuration and/or configure multiple jobs.  Additionally, purely programmatic configuration of a job is also possible (ie without the use of stored xml).
   
 # Adding the Plugin
         buildscript {
