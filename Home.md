@@ -90,13 +90,13 @@ Configuration
 The following conventions are added by this plugin:
 
 - **jenkins** - The main configuration closure contains servers, templates, jobs and (optionally) a defaultServer definition.
-	- **defaultServer** - The default server to use when a job does not specify a server.  If a defaultServer is not defined, then each job must specify the server it should be applied to. (Optional)
-  
 	- **servers** - Definitions of jenkins servers where jobs can be applied.  Each named server can define several fields: 
 		- **url** - The url to the jenkins instance. 
 		- **username** - The username to use (must have admin privileges). (Optional)
 		- **password** - The password to use. (Optional)
 		- **secure** - Whether or not the server is secured (requiring username and password).  If username and password are not defined, and secure is set to true, they will be prompted for on the console.  If no console is available, an exception will be thrown.  In the event that the secure field is set to false, empty values for username and password are allowed and no prompting will occur. (Optional, default = true)
+	- **defaultServer** - The default server to use when a job does not specify a server.  If a defaultServer is not defined, then each job must specify the server it should be applied to. (Optional)
+  
   
 	- **templates** - Definitions of jobs that can be used as templates for concrete jobs.  Each named template defines one field:
 		- **xml** - The config.xml to use as a template for defining jobs.  This field can accept a String, a File, or a Groovy MarkupBuilder closure.
