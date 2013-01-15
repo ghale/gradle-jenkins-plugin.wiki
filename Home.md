@@ -118,6 +118,7 @@ The plugin applies two tasks to the project.  Both tasks operate on all defined 
 =============
 - Add support for filtering jobs to operate against (instead of all jobs all the time).
 - Add support for filtering servers to operate against (instead of all servers all the time).
+- Add support for per-server configuration such that slightly different configurations can be deployed to different servers for the same job.
  
 
               
