@@ -12,7 +12,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
 
 Examples
 ========
-This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server unchanged.
+This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 
 	apply plugin: 'jenkins'
 	
