@@ -84,6 +84,39 @@ The following gradle file demonstrates the use of templates.  It uses a single t
 	        }
 	}
 
+The following example shows the use of server-specific configurations.  Note that the closure added to the server directive is the same as added for job.definition.
+
+	apply plugin: 'jenkins'
+	
+	jenkins {
+		servers {
+			test1 { url 'http://jenkins1.somewhere.com' }
+			test2 { url 'http://jenkins2.somewhere.com' }
+		}
+		
+		jobs {
+			build {
+				server servers.test1, {
+					name 'Build for test1'
+					xml override { projectXml ->
+						projectXml.description = 'This build is for test1'
+					}
+				}
+				
+				server servers.test2, {
+					name 'Build for test2'
+					xml override { projectXml ->
+						projectXml.description = 'This build is for test2'
+					}
+				}
+				
+				definition {
+					name 'Build job'
+					xml file('config.xml')
+				}
+			}
+		}
+	}
 
 Configuration
 =============
