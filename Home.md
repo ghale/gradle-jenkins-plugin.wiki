@@ -116,36 +116,51 @@ The plugin applies two tasks to the project.  Both tasks operate on all defined 
 ### Filtering by job
 You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
 ```
-jobs {
-  build_lib_1 {
-    server servers.testing
-    definition {
-      name "Build Library 1"
-      xml file("lib1-config.xml")
-    }
-  }
-  build_lib_2 {
-    ...
-  }
-  build_war_1 {
-    ...
-  }
-  deploy_war_1 {
-    ...
-  }
+	jobs {
+		build_lib_1 {
+			server servers.testing
+			definition {
+				name "Build Library 1"
+				xml file("lib1-config.xml")
+			}
+		}
+		
+		build_lib_2 {
+			...
+		}
+		
+		build_war_1 {
+			...
+		}
+		
+		deploy_war_1 {
+			...
+		}
+	}
 ```
 If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.*', it would match build_lib_1, build_lib_2, and build_war_1.
 
 ### Filtering by Server
-You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
+You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the server name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
 
 ```
-servers {
-  test_1 { ... }
-  test_2 { ... }
-  qa { ... }
-  prod { ... }
-}
+	servers {
+		test_1 {
+			...
+		}
+		
+		test_2 {
+			...
+		}
+		
+		qa {
+			...
+		}
+		
+		prod {
+			...
+		}
+	}
 ```
 If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to run against test_1 or test_2.
 
