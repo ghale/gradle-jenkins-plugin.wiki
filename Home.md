@@ -97,14 +97,14 @@ The following example shows the use of server-specific configurations.  Note tha
 		jobs {
 			build {
 				server servers.test1, {
-					name 'Build for test1'
+					name 'Build for test1' // optional
 					xml override { projectXml ->
 						projectXml.description = 'This build is for test1'
 					}
 				}
 				
 				server servers.test2, {
-					name 'Build for test2'
+					name 'Build for test2' // optional
 					xml override { projectXml ->
 						projectXml.description = 'This build is for test2'
 					}
