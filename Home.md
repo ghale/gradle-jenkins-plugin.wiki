@@ -136,7 +136,7 @@ jobs {
 ```
 If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.*', it would match build_lib_1, build_lib_2, and build_war_1.
 
-## Filtering by Server
+### Filtering by Server
 You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
 
 ```
@@ -151,12 +151,12 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-## 0.3.0 Roadmap
+### 0.3.0 Roadmap
 - Check existing jobs for changes before applying
 - Add support for retired jobs
 - Add support for outputting job xml without applying it
 
-## 0.2.0 01/25/13
+### 0.2.0 (01/25/13)
 - Add support for filtering jobs to operate against (instead of all jobs all the time).
 - Add support for filtering servers to operate against (instead of all servers all the time).
 - Add support for per-server configuration such that slightly different configurations can be deployed to different servers for the same job.
