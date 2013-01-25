@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.1.0')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.2.0')
                 }
         }
 
@@ -114,8 +114,50 @@ The plugin applies two tasks to the project.  Both tasks operate on all defined 
 - **updateJenkinsJobs** - Creates or updates jobs on the server(s).  
 - **deleteJenkinsJobs** - Deletes the jobs from the server(s).  
 
-0.2.0 Roadmap
-=============
+## Filtering by job
+You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
+`
+jobs {
+  build_lib_1 {
+    server servers.testing
+    definition {
+      name "Build Library 1"
+      xml file("lib1-config.xml")
+    }
+  }
+  build_lib_2 {
+    ...
+  }
+  build_war_1 {
+    ...
+  }
+  deploy_war_1 {
+    ...
+  }
+`
+If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.*', it would match build_lib_1, build_lib_2, and build_war_1.
+
+## Filtering by Server
+You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
+
+`
+servers {
+  test_1 { ... }
+  test_2 { ... }
+  qa { ... }
+  prod { ... }
+}
+`
+If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to run against test_1 or test_2.
+
+Changelog
+=========
+## 0.3.0 Roadmap
+- Check existing jobs for changes before applying
+- Add support for retired jobs
+- Add support for outputting job xml without applying it
+
+## 0.2.0 01/25/13
 - Add support for filtering jobs to operate against (instead of all jobs all the time).
 - Add support for filtering servers to operate against (instead of all servers all the time).
 - Add support for per-server configuration such that slightly different configurations can be deployed to different servers for the same job.
