@@ -108,8 +108,7 @@ The following conventions are added by this plugin:
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
 
 
-Tasks
-=====
+# Tasks
 The plugin applies two tasks to the project.  Both tasks operate on all defined jobs. 
 - **updateJenkinsJobs** - Creates or updates jobs on the server(s).  
 - **deleteJenkinsJobs** - Deletes the jobs from the server(s).  
