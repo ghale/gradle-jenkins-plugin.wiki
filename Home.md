@@ -211,7 +211,7 @@ Changelog
 - Add support for filtering servers to operate against (instead of all servers all the time).
 - Add support for per-server configuration such that slightly different configurations can be deployed to different servers for the same job.
 
-Any other issues or suggestions for additional functionality should be logged as an issue in github (https://github.com/ghale/gradle-jenkins-plugin/issues).
+Suggestions, contributions and/or bug reports are welcome.  Please log any as a pull request or an issue in github (https://github.com/ghale/gradle-jenkins-plugin/issues).
  
 
               
