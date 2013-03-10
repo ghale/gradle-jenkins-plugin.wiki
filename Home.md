@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.2.0')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.0')
                 }
         }
 
@@ -144,9 +144,32 @@ The following conventions are added by this plugin:
 
 
 # Tasks
-The plugin applies two tasks to the project.  Both tasks operate on all defined jobs. 
-- **updateJenkinsJobs** - Creates or updates jobs on the server(s).  
-- **deleteJenkinsJobs** - Deletes the jobs from the server(s).  
+The plugin applies four tasks to the project. 
+- **updateJenkinsJobs** - Creates or updates jobs on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  
+- **deleteJenkinsJobs** - Deletes jobs from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
+- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory under buildDir ("build" by default).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
+- **retireJenkinsJobs** - Deletes jobs specified for retirement.  This task only operates on the jobs specified.
+
+### Retiring jobs
+As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
+```
+	retireJenkinsJobs {
+		delete(jenkins.servers.server1, "Build job1")
+		delete(jenkins.jobs.job2)
+	}
+```
+The delete method has two forms.  The first accepts a server definition and the name of the job in Jenkins as the arguments.  The second form takes a job defined in the jenkins configuration.  The first form is most likely to be used as you would probably remove your job from the configuration prior to running this task.  Retirement of jobs can be easily hooked into updates by setting a dependency on updateJenkinsJobs.
+
+Note that retireJenkinsJobs is only a convenience task and deleting individual jobs can be done in a more general purpose fashion if necessary by overriding the DeleteJenkinsJobsTask task.  Example:
+```
+	import com.terrafolio.gradle.plugins.jenkins.DeleteJenkinsJobsTask
+	...
+	task deleteSomeJobs(type: DeleteJenkinsJobsTask) {
+		jenkins.servers.each { server ->
+			delete(server, "Some job")
+		}
+	}
+```
 
 ### Filtering by job
 You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
@@ -201,10 +224,16 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### 0.3.0 Roadmap
+### 0.4.0 Roadmap
 - Check existing jobs for changes before applying
-- Add support for retired jobs
-- Add support for outputting job xml without applying it
+- Add support for adding views to jenkins
+- Add support for composing update tasks as an alternative to job filtering
+
+### 0.3.0 (03/10/13)
+- Issue 4: Add ability to dump job xml
+- Issue 6: Add support for retiring jobs
+- Issue 7: Move server credential prompting to beginning of task
+- Issue 8: Remove asm dependency from http-builder
 
 ### 0.2.0 (01/25/13)
 - Add support for filtering jobs to operate against (instead of all jobs all the time).
