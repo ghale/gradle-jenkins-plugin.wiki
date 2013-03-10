@@ -39,7 +39,7 @@ This first example shows a very simple case where the jenkins job is stored as a
 	}
 	        			
 	
-The following gradle file demonstrates the use of templates.  It uses a single template xml file (downloaded straight from <JOB_URL>/api/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
+The following gradle file demonstrates the use of templates.  It uses a single template xml file (downloaded straight from <JOB_URL>/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
 
 	apply plugin: 'jenkins'
 	
@@ -170,6 +170,36 @@ Note that retireJenkinsJobs is only a convenience task and deleting individual j
 		}
 	}
 ```
+
+### Overriding job xml
+The template example above shows how you can override templates to customize the configuration for a job.  A job can also override its own xml in order to incrementally customize the xml.  This can be useful for configuring jobs in a clean and modular fashion.  Example:
+```
+	jenkins {
+		...
+		jobs {
+			job1 {
+				server servers.test1
+				definition {
+					name "Build job1"
+					xml templates.build.override { projectXml ->
+						projectXml.customWorkspace = "/build/${branchName}/${project.name}"
+					}
+				}
+			}
+		}
+	}
+	...
+	jenkins.jobs.job1.definition.xml override { projectXml ->
+		projectXml.scm.userRemoteConfigs.'hudson.plugins.git.UserRemoteConfig'.url = "git@gitserver:${project.name}.git"
+	} 
+	...
+	jenkins.jobs.findAll { it.name.startsWith("Build" }.each { job ->
+		job.definition.xml override { projectXml ->
+			projectXml.disabled = 'true'
+		}
+	}
+```
+Overrides are processed in the order they are evaluated during the gradle configuration phase.  This makes it possible to have one override operate on the xml generated from a previous override.  It also makes it possible to mistakenly produce different xml by re-ordering overrides within the build script.
 
 ### Filtering by job
 You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
