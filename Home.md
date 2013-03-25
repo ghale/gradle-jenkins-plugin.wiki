@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.0')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.1')
                 }
         }
 
@@ -257,7 +257,12 @@ Changelog
 ### 0.4.0 Roadmap
 - Check existing jobs for changes before applying
 - Add support for adding views to jenkins
-- Add support for composing update tasks as an alternative to job filtering
+
+### 0.3.1 (03/22/13)
+- Issue #13: white space in dumped job files cannot be imported
+- Issue #12: config style closure on job definition overwrites existing definition
+- Issue #11: Password prompting occurs for dumpJenkinsJobs
+- Test refactoring and issue #10: adding support for composing update jobs
 
 ### 0.3.0 (03/10/13)
 - Issue 4: Add ability to dump job xml
