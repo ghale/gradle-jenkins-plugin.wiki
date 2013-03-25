@@ -147,7 +147,7 @@ The following conventions are added by this plugin:
 The plugin applies four tasks to the project. 
 - **updateJenkinsJobs** - Creates or updates jobs on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  
 - **deleteJenkinsJobs** - Deletes jobs from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
-- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory under buildDir ("build" by default).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
+- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory under buildDir ("build" by default).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
 - **retireJenkinsJobs** - Deletes jobs specified for retirement.  This task only operates on the jobs specified.
 
 ### Retiring jobs
