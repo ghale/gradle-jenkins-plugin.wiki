@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.1')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.2')
                 }
         }
 
@@ -31,7 +31,7 @@ This first example shows a very simple case where the jenkins job is stored as a
 	        		test {
 	        				server servers.testing
 	        				definition {
-	        					name "Build ${project.name}"
+	        					name "Build ${project.name}" //optional
 	        					xml file('config.xml')
 	        				}
 	        		}
@@ -139,7 +139,7 @@ The following conventions are added by this plugin:
 	- **jobs** - Definitions of concrete jobs.  Each named job defines several fields:
 		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the job to be applied to multiple servers.  You can also add a closure argument to do server-specific configuration.  The closure has the same configuration as the closure for definition below.(Optional) 
 		- **definition** - The definition of the actual job.  This closure defines the following fields:
-			- **name** - The name of the job on the Jenkins server. 
+			- **name** - The name of the job on the Jenkins server.  This defaults to the name of the job.  (Optional)
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
 
 
@@ -257,6 +257,10 @@ Changelog
 ### 0.4.0 Roadmap
 - Check existing jobs for changes before applying
 - Add support for adding views to jenkins
+
+### 0.3.2 (07/12/13)
+- Issue #15: Make job name convention for job definition name
+- Issue #14: DumpJenkinsJobs does not dump server-specific configurations
 
 ### 0.3.1 (03/22/13)
 - Issue #13: white space in dumped job files cannot be imported
