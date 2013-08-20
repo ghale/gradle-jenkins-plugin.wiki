@@ -258,6 +258,9 @@ Changelog
 - Check existing jobs for changes before applying
 - Add support for adding views to jenkins
 
+### 0.3.3 (08/19/13)
+- Pull Request #16: Update for jdk7 compatibility
+
 ### 0.3.2 (07/12/13)
 - Issue #15: Make job name convention for job definition name
 - Issue #14: DumpJenkinsJobs does not dump server-specific configurations
