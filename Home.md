@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.3')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.4')
                 }
         }
 
