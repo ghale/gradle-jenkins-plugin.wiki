@@ -258,6 +258,9 @@ Changelog
 - Check existing jobs for changes before applying
 - Add support for adding views to jenkins
 
+### 0.3.4 (10/17/13)
+- Issue #18: Problem with creating jobs on Jenkins 1.535 (Note that this version is _required_ if you're using 1.535)
+
 ### 0.3.3 (08/19/13)
 - Pull Request #16: Update for jdk7 compatibility
 
