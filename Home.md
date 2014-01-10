@@ -6,7 +6,7 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
         buildscript {
                 repositories { mavenCentral() }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.3.4')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:0.4.0')
                 }
         }
 
@@ -149,8 +149,21 @@ The plugin applies four tasks to the project.
 - **deleteJenkinsJobs** - Deletes jobs from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
 - **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory under buildDir ("build" by default).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
 - **retireJenkinsJobs** - Deletes jobs specified for retirement.  This task only operates on the jobs specified.
+- **validateJenkinsJobs** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
 
-### Retiring jobs
+### Updating Jobs
+As of version 0.4.0, by default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  If a job has not been edited in any way, subsequent runs of the update task will skip the update for that job.  In general, however, any time a job has been edited in Jenkins after it has been uploaded, it will likely show up as different (even if it is functionally the same) and the plugin will update it.
+
+This up-to-date check can be overridden, however, by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").
+
+### Validating Jobs
+By default, the validateJenkinsJobs task causes a build failure whenever a difference is found.  If, however, one wants to run this task for informational purposes, but not have it fail on differences, this behavior can be overridden:
+
+```groovy
+validateJenkinsJobs.failOnDifference = false
+```
+
+### Retiring Jobs
 As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
 ```
 	retireJenkinsJobs {
@@ -260,6 +273,9 @@ Changelog
 
 ### 0.3.4 (10/17/13)
 - Issue #18: Problem with creating jobs on Jenkins 1.535 (Note that this version is _required_ if you're using 1.535)
+
+### 0.4.0 (01/10/14)
+- Issue #5: Check jobs for changes before update
 
 ### 0.3.3 (08/19/13)
 - Pull Request #16: Update for jdk7 compatibility
