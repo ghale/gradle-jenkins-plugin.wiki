@@ -271,6 +271,7 @@ Changelog
 =========
 ### Roadmap
 - Add support for adding views to jenkins
+- Add convenience functions for common job manipulation tasks (e.g. setting parameter values, adding build steps, publishers, etc).
 
 ### 0.4.0 (01/10/14)
 - Issue #5: Check existing jobs for changes before update
