@@ -163,7 +163,7 @@ By default, the validateJenkinsJobs task causes a build failure whenever a diffe
 validateJenkinsJobs.failOnDifference = false
 ```
 
-At normal log levels, thi task only outputs information about any jobs that do not match the configuration.  For additional information, including details about each difference as well as jobs that do match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
+At normal log levels, this task only outputs information about any jobs that do not match the configuration.  For additional information, including details about each difference as well as jobs that do match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
  
 ### Retiring Jobs
 As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
