@@ -267,9 +267,11 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### 0.4.0 Roadmap
-- Check existing jobs for changes before applying
+### Roadmap
 - Add support for adding views to jenkins
+
+### 0.4.0 (01/1014)
+- Issue #5: Check existing jobs for changes before update
 
 ### 0.3.4 (10/17/13)
 - Issue #18: Problem with creating jobs on Jenkins 1.535 (Note that this version is _required_ if you're using 1.535)
