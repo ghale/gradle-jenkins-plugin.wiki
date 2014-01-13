@@ -270,7 +270,7 @@ Changelog
 ### Roadmap
 - Add support for adding views to jenkins
 
-### 0.4.0 (01/1014)
+### 0.4.0 (01/10/14)
 - Issue #5: Check existing jobs for changes before update
 
 ### 0.3.4 (10/17/13)
