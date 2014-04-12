@@ -269,9 +269,9 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### Roadmap
+### 1.0.0 Roadmap
 - Add support for adding views to jenkins
-- Add convenience functions for common job manipulation tasks (e.g. setting parameter values, adding build steps, publishers, etc).
+- Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience
 
 ### 0.4.0 (01/10/14)
 - Issue #5: Check existing jobs for changes before update
