@@ -517,7 +517,7 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### 1.0.0 (01/16/14)
+### 1.0.0 (04/16/14)
 - Issue #9: Add support for adding views to jenkins
 - Issue #20: Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience (Thanks to @sgoings for proposing this idea!)
 
