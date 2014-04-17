@@ -436,7 +436,7 @@ Views can also be retired:
 ```
 ### Overriding job xml
 The template example above shows how you can override templates to customize the configuration for a job.  A job can also override its own xml in order to incrementally customize the xml.  This can be useful for configuring jobs in a clean and modular fashion.  Example:
-```
+```groovy
 	jenkins {
 		...
 		jobs {
@@ -466,7 +466,7 @@ Overrides are processed in the order they are evaluated during the gradle config
 
 ### Filtering by job
 You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
-```
+```groovy
 	jobs {
 		build_lib_1 {
 			server servers.testing
@@ -494,7 +494,7 @@ If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and de
 ### Filtering by Server
 You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the server name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
 
-```
+```groovy
 	servers {
 		test_1 {
 			...
