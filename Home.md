@@ -206,7 +206,7 @@ jenkins {
 ```
 The above creates three jobs based on the "build_template" template and configures the name, git repository and workspace for each.
 
-There is also a mutliple job form where you can store all of your job information in separate dsl scripts and load them from the file system.  So if you already have a lot of jenkins-job-dsl defined, you can incorporate that work directly into the gradle build.
+There is also a mutliple job form where you can store all of your job information in separate dsl scripts and load them from the file system via a dsl method on the root jenkins object.  So if you already have a lot of jenkins-job-dsl defined, you can incorporate that work directly into the gradle build.
 ```groovy
 apply plugin: 'jenkins'
 	
@@ -225,7 +225,7 @@ jenkins {
 	dsl fileTree('jenkins').include('*.dsl')	
 }
 ```
-This finds files in the "jenkins" sub-directory with a "dsl" extension and configures jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
+The above example finds files in the "jenkins" sub-directory with a "dsl" extension and configures jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
 ```groovy
 // DSL File Example
 job {
@@ -243,7 +243,7 @@ job {
 ```
 Note that when loading job definitions from dsl files, the jenkins job name is the same as the name specified in the dsl.  Also, there is no way to specify the server for each job, so a defaultServer must be provided.
 
-Similarly, multiple jobs can be defined with inline dsl:
+Similarly, multiple jobs can be defined with standard jenkins-job-dsl using inline dsl rather than files:
 ```groovy
 jenkins {
 	servers {
