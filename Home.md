@@ -1,19 +1,23 @@
-This plugin allows you to maintain jenkins job configurations in source control and apply them to a Jenkins server via gradle.  Jobs can be stored as straight xml files, xml strings, or as markup builder closures.  Job templates can be defined that can then be manipulated in Groovy XmlSlurper fashion such that multiple jobs can be generated off of a single template definition.
+This plugin allows you to maintain jenkins job configurations in source control and apply them to a Jenkins server via gradle.  Jobs can be stored as straight xml files, xml strings, markup builder closures or as jenkins-job-dsl.  Job templates can be defined that can then be manipulated such that multiple jobs can be generated off of a single template definition.
 
-Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control. The xml could then be manipulated at runtime to customize the job based on values from the gradle configuration, configure multiple jobs and/or apply them to multiple servers.  Additionally, purely programmatic configuration of a job is also possible (ie without the use of stored xml).
+Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control. The xml could then be manipulated at runtime to customize the job based on values from the gradle configuration, configure multiple jobs and/or apply them to multiple servers.  Additionally, purely programmatic configuration of a job is also possible using dsl.
   
 # Adding the Plugin
+```groovy
         buildscript {
-                repositories { mavenCentral() }
+                repositories { 
+                        mavenCentral()
+                        jcentral() 
+                }
                 dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:0.4.0')
+                        classpath('com.terrafolio:gradle-jenkins-plugin:1.0.0')
                 }
         }
-
+```
 Examples
 ========
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
-
+```groovy
 	apply plugin: 'jenkins'
 	
 	jenkins {
@@ -37,10 +41,10 @@ This first example shows a very simple case where the jenkins job is stored as a
 	        		}
 	        }
 	}
-	        			
-	
-The following gradle file demonstrates the use of templates.  It uses a single template xml file (downloaded straight from <JOB_URL>/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
-
+```        			
+## XML Manipulation	
+The following gradle file demonstrates the use of templates with xml manipulation.  It uses a single template xml file (downloaded straight from <JOB_URL>/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
+```groovy
 	apply plugin: 'jenkins'
 	
 	jenkins {
@@ -83,9 +87,9 @@ The following gradle file demonstrates the use of templates.  It uses a single t
 	                }
 	        }
 	}
-
+```
 The following example shows the use of server-specific configurations.  Note that the closure added to the server directive is the same as added for job.definition.
-
+```groovy
 	apply plugin: 'jenkins'
 	
 	jenkins {
@@ -117,8 +121,223 @@ The following example shows the use of server-specific configurations.  Note tha
 			}
 		}
 	}
-
+```
 Note that server-specific configurations are always applied last.  For instance, if you had a job that used a template and then overrode the template, those overrides would be evaluated first (regardless of order in the script) and the server-specific overrides would occur last.
+
+## DSL Configuration
+Manipulating XML is an easy way to make simple modifications to existing job definitions, but you can also configure your jobs from scratch using jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).  This is done with the dsl { } configuration on the job object.  The following example shows a new job being configured with dsl:
+```groovy
+apply plugin: 'jenkins'
+	
+jenkins {
+	servers {
+	        testing {
+	                url 'http://jenkins.somewhere.com:8080'
+	                secure false
+	        }
+	}
+	
+	jobs {
+		build_job {
+			server servers.testing
+			dsl {
+				customWorkspace '/workspaces/build'
+				git 'git@git.somewhere.com/build_repo'
+				triggers {
+					scm '*/5 * * * *'
+				}
+				steps {
+					gradle 'clean build'
+				}
+				publishers {
+					archiveJunit 'build/test-results/*.xml'
+					archiveArtifacts 'build/libs/*.jar'
+				}
+			}	
+		}
+	}
+}
+```
+The above example creates a brand new job and sets up the workspace, the scm configuration, the build steps and some publishers.
+
+Similar to XML manipulation, dsl-defined jobs can be templated:
+```groovy
+apply plugin: 'jenkins'
+	
+jenkins {
+	servers {
+	        testing {
+	                url 'http://jenkins.somewhere.com:8080'
+	                secure false
+	        }
+	}
+
+	templates {
+		build_template {
+			dsl {
+				triggers {
+					scm '*/5 * * * *'
+				}
+				steps {
+					gradle 'clean build'
+				}
+				publishers {
+					archiveJunit 'build/test-results/*.xml'
+					archiveArtifacts 'build/libs/*.jar'
+				}
+			}
+		}
+	}
+	
+	jobs {
+		for (i in 1..3) {
+			"build${i}" {
+				server servers.testing
+				dsl {
+					name "Build Job #${i}"
+					using 'build_template'
+					customWorkspace '/workspaces/build${i}'
+					git 'git@git.somewhere.com/build_repo_${i}'
+				}	
+			}
+		}
+	}
+}
+```
+The above creates three jobs based on the "build_template" template and configures the name, git repository and workspace for each.
+
+There is also a mutliple job form where you can store all of your job information in separate dsl scripts and load them from the file system.  So if you already have a lot of jenkins-job-dsl defined, you can incorporate that work directly into the gradle build.
+```groovy
+apply plugin: 'jenkins'
+	
+jenkins {
+	servers {
+	        testing {
+	                url 'http://jenkins.somewhere.com:8080'
+	                secure true         // optional
+	                username "testuser" // optional
+	                password "testpass" // optional
+	        }
+	}
+
+	defaultServer servers.testing // required
+
+	dsl fileTree('jenkins').include('*.dsl')	
+}
+```
+This finds files in the "jenkins" sub-directory with a "dsl" extension and configures jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
+```groovy
+job {
+	name 'Build Job'
+	customWorkspace '/workspaces/build'
+	git 'git@git.somewhere.com/build_repo'
+	steps {
+		gradle 'clean build'
+	}
+	publishers {
+		archiveJunit 'build/test-results/*.xml'
+		archiveArtifacts 'build/libs/*.jar'
+	}
+}
+```
+Note that when loading job definitions from dsl files, the jenkins job name is the same as the name specified in the dsl.  Also, there is no way to specify the server for each job, so a defaultServer must be provided.
+
+Similarly, multiple jobs can be defined with inline dsl:
+```groovy
+jenkins {
+	servers {
+	        testing {
+	                url 'http://jenkins.somewhere.com:8080'
+	                secure true         // optional
+	                username "testuser" // optional
+	                password "testpass" // optional
+	        }
+	}
+	
+	defaultServer servers.testing // required
+
+	dsl {
+		for (i in 1..3) {
+			job {
+				name 'Build Job ${i}'
+				customWorkspace '/workspaces/build${i}'
+				git 'git@git.somewhere.com/build_repo_${i}'
+				steps {
+					gradle 'clean build'
+				}
+				publishers {
+					archiveJunit 'build/test-results/*.xml'
+					archiveArtifacts 'build/libs/*.jar'
+				}
+			}
+		}
+	}
+}
+```
+
+## Views
+Views can also be defined and deployed to jenkins using jenkins-job-dsl.  See https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference for view dsl reference.  For example:
+```groovy
+apply plugin: 'jenkins'
+	
+jenkins {
+	servers {
+	        testing {
+	                url 'http://jenkins.somewhere.com:8080'
+	                secure true         // optional
+	                username "testuser" // optional
+	                password "testpass" // optional
+	        }
+	}
+
+	defaultServer servers.testing // required
+
+	dsl {
+		for (i in 1..3) {
+			job {
+				name 'Build Job ${i}'
+				customWorkspace '/workspaces/build${i}'
+				git 'git@git.somewhere.com/build_repo_${i}'
+				steps {
+					gradle 'clean build'
+				}
+				publishers {
+					archiveJunit 'build/test-results/*.xml'
+					archiveArtifacts 'build/libs/*.jar'
+				}
+			}
+		}
+	}
+
+	views {
+		"Odd jobs" {
+			dsl {
+				jobs {
+					name "Build Job 1" 			
+					name "Build Job 3"
+				} 			
+				columns {
+					name()
+					buildButton()
+				}
+			}
+		}
+
+		"Even jobs" {
+			dsl {
+				jobs {
+					name "Build Job 2" 			
+				} 
+				columns {
+					name()
+					buildButton()
+				}			
+			}
+		}
+	}	
+}
+```
+Views can also be configured via dsl files or as part of the multiple job dsl block as well.
 
 Configuration
 =============
@@ -135,20 +354,28 @@ The following conventions are added by this plugin:
   
 	- **templates** - Definitions of jobs that can be used as templates for concrete jobs.  Each named template defines one field:
 		- **xml** - The config.xml to use as a template for defining jobs.  This field can accept a String, a File, or a Groovy MarkupBuilder closure.
+		- **dsl** - Jenkins-job-dsl closure that defines the job template.  This field can accept either a dsl file or inline dsl.  Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
   
+	- **dsl** - Jenkins-job-dsl specifying one or more jobs or views (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).  This can accept a FileCollection or a closure with inline dsl.
 	- **jobs** - Definitions of concrete jobs.  Each named job defines several fields:
 		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the job to be applied to multiple servers.  You can also add a closure argument to do server-specific configuration.  The closure has the same configuration as the closure for definition below.(Optional) 
 		- **definition** - The definition of the actual job.  This closure defines the following fields:
 			- **name** - The name of the job on the Jenkins server.  This defaults to the name of the job.  (Optional)
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
-
+		- **dsl** - Jenkins-job-dsl closure that defines the job.  This field can accept either a dsl file or inline dsl. Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
+		- **type** - When specifying the job definition via dsl, this represents the job type.  Valid types are Freeform (default), BuildFlow, Multijob and Maven. (Optional)
+	- **views** - Definitions of concrete views.  Each named view defines several fields:
+ 		- **server** - The server the view should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the view to be applied to multiple servers.
+		- **xml** - The config.xml that defines the view.  This field accepts a String or a File.
+		- **dsl** - Jenkins-job-dsl closure that defines the view.  This field can accept either a dsl file or inline dsl.  Inline dsl here should conform to the contents of a "view { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference).
+		- **type** - When specifying the view definition via dsl, this represents the view type.  Valid view types are ListView (default) and BuildPipelineView. (Optional)
 
 # Tasks
 The plugin applies four tasks to the project. 
-- **updateJenkinsJobs** - Creates or updates jobs on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  
-- **deleteJenkinsJobs** - Deletes jobs from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
-- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory under buildDir ("build" by default).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
-- **retireJenkinsJobs** - Deletes jobs specified for retirement.  This task only operates on the jobs specified.
+- **updateJenkinsJobs** - Creates or updates jobs/views on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  
+- **deleteJenkinsJobs** - Deletes jobs/views from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
+- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory and views to the "views" directory under buildDir ("build" by default).  This task operates on whatever jobs/views are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
+- **retireJenkinsJobs** - Deletes jobs/views specified for retirement.  This task only operates on the jobs specified.
 - **validateJenkinsJobs** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
 
 ### Updating Jobs
@@ -167,7 +394,7 @@ At normal log levels, this task only outputs information about any jobs that do 
  
 ### Retiring Jobs
 As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
-```
+```groovy
 	retireJenkinsJobs {
 		delete(jenkins.servers.server1, "Build job1")
 		delete(jenkins.jobs.job2)
@@ -176,7 +403,7 @@ As your Jenkins jobs evolve, you may find the need to retire large numbers of ol
 The delete method has two forms.  The first accepts a server definition and the name of the job in Jenkins as the arguments.  The second form takes a job defined in the jenkins configuration.  The first form is most likely to be used as you would probably remove your job from the configuration prior to running this task.  Retirement of jobs can be easily hooked into updates by setting a dependency on updateJenkinsJobs.
 
 Note that retireJenkinsJobs is only a convenience task and deleting individual jobs can be done in a more general purpose fashion if necessary by overriding the DeleteJenkinsJobsTask task.  Example:
-```
+```groovy
 	import com.terrafolio.gradle.plugins.jenkins.DeleteJenkinsJobsTask
 	...
 	task deleteSomeJobs(type: DeleteJenkinsJobsTask) {
@@ -186,6 +413,13 @@ Note that retireJenkinsJobs is only a convenience task and deleting individual j
 	}
 ```
 
+Views can also be retired:
+```groovy
+	retireJenkinsJobs {
+		deleteView(jenkins.servers.server1, "Build View")
+		deleteView(jenkins.views."Build View")
+	}
+```
 ### Overriding job xml
 The template example above shows how you can override templates to customize the configuration for a job.  A job can also override its own xml in order to incrementally customize the xml.  This can be useful for configuring jobs in a clean and modular fashion.  Example:
 ```
@@ -269,9 +503,9 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### 1.0.0 Roadmap
-- Add support for adding views to jenkins
-- Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience
+### 1.0.0 (01/16/14)
+- Issue #9: Add support for adding views to jenkins
+- Issue #20: Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience (Thanks to @sgoings for proposing this idea!)
 
 ### 0.4.0 (01/10/14)
 - Issue #5: Check existing jobs for changes before update
