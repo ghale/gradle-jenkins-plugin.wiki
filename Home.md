@@ -4,123 +4,123 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
   
 # Adding the Plugin
 ```groovy
-        buildscript {
-                repositories { 
-                        mavenCentral()
-                        jcentral() 
-                }
-                dependencies {
-                        classpath('com.terrafolio:gradle-jenkins-plugin:1.0.0')
-                }
+buildscript {
+        repositories { 
+                mavenCentral()
+                jcentral() 
         }
+        dependencies {
+                classpath('com.terrafolio:gradle-jenkins-plugin:1.0.0')
+        }
+}
 ```
 Examples
 ========
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 ```groovy
-	apply plugin: 'jenkins'
+apply plugin: 'jenkins'
 	
-	jenkins {
-	        servers {
-	                testing {
-	                        url 'http://jenkins.somewhere.com:8080'
-	                        secure true         // optional
-	                        username "testuser" // optional
-	                        password "testpass" // optional
-	                }
-	        }
+jenkins {
+        servers {
+                testing {
+                        url 'http://jenkins.somewhere.com:8080'
+                        secure true         // optional
+                        username "testuser" // optional
+                        password "testpass" // optional
+                }
+        }
 	        
-	        defaultServer servers.testing // optional
-	        jobs {
-	        		test {
-	        				server servers.testing
-	        				definition {
-	        					name "Build ${project.name}" //optional
-	        					xml file('config.xml')
-	        				}
-	        		}
-	        }
-	}
+        defaultServer servers.testing // optional
+        jobs {
+       		test {
+			server servers.testing
+       			definition {
+       				name "Build ${project.name}" //optional
+       				xml file('config.xml')
+       			}
+       		}
+        }
+}
 ```        			
 ## XML Manipulation	
 The following gradle file demonstrates the use of templates with xml manipulation.  It uses a single template xml file (downloaded straight from <JOB_URL>/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
 ```groovy
-	apply plugin: 'jenkins'
+apply plugin: 'jenkins'
 	
-	jenkins {
-	        servers {
-	                testing {
-	                        url 'http://jenkins.somewhere.com:8080'
-	                        secure true         // optional
-	                        username "testuser" // optional
-	                        password "testpass" // optional
-	                }
-	        }
+jenkins {
+        servers {
+                testing {
+                        url 'http://jenkins.somewhere.com:8080'
+                        secure true         // optional
+                        username "testuser" // optional
+                        password "testpass" // optional
+                }
+        }
 	
-	        templates {
-	                build {
-	                        xml file('build-template.xml')
-	                }
-	        } 
+        templates {
+                build {
+                        xml file('build-template.xml')
+                }
+        } 
 	
-	        defaultServer servers.testing // optional 
-	        jobs {
-	                [ 'master', 'develop' ].each { branchName ->
-	                        "build_${branchName}" {
-	                        		server servers.testing // optional
-	                                definition {
-	                                        name "Build ${project.name} (${branchName})"
-	                                        xml templates.build.override { projectXml ->
-	                                                projectXml.disabled = 'true'
-	                                                projectXml.customWorkspace = "/build/${branchName}/${project.name}"
-	                                                projectXml.scm.userRemoteConfigs.'hudson.plugins.git.UserRemoteConfig'.url = "git@gitserver:${project.name}.git"
-	                                                projectXml.scm.branches.replaceNode { node ->
-	                                                        branches() {
-	                                                                'hudson.plugins.git.BranchSpec'() {
-	                                                                        name([:], "*/${branchName}")
-	                                                                }
-	                                                        }
-	                                                }
-	                                        }
-	                                }
-	                        }
-	                }
-	        }
-	}
+        defaultServer servers.testing // optional 
+        jobs {
+                [ 'master', 'develop' ].each { branchName ->
+                        "build_${branchName}" {
+                       		server servers.testing // optional
+                                definition {
+                                        name "Build ${project.name} (${branchName})"
+                                        xml templates.build.override { projectXml ->
+                                                projectXml.disabled = 'true'
+                                                projectXml.customWorkspace = "/build/${branchName}/${project.name}"
+                                                projectXml.scm.userRemoteConfigs.'hudson.plugins.git.UserRemoteConfig'.url = "git@gitserver:${project.name}.git"
+                                                projectXml.scm.branches.replaceNode { node ->
+                                                        branches() {
+                                                                'hudson.plugins.git.BranchSpec'() {
+                                                                        name([:], "*/${branchName}")
+                                                                }
+                                                        }
+                                                }
+                                        }
+                                }
+                        }
+                }
+        }
+}
 ```
 The following example shows the use of server-specific configurations.  Note that the closure added to the server directive is the same as added for job.definition.
 ```groovy
-	apply plugin: 'jenkins'
+apply plugin: 'jenkins'
 	
-	jenkins {
-		servers {
-			test1 { url 'http://jenkins1.somewhere.com' }
-			test2 { url 'http://jenkins2.somewhere.com' }
-		}
+jenkins {
+	servers {
+		test1 { url 'http://jenkins1.somewhere.com' }
+		test2 { url 'http://jenkins2.somewhere.com' }
+	}
 		
-		jobs {
-			build {
-				server servers.test1, {
-					name 'Build for test1' // optional
-					xml override { projectXml ->
-						projectXml.description = 'This build is for test1'
-					}
+	jobs {
+		build {
+			server servers.test1, {
+				name 'Build for test1' // optional
+				xml override { projectXml ->
+					projectXml.description = 'This build is for test1'
 				}
+			}
 				
-				server servers.test2, {
-					name 'Build for test2' // optional
-					xml override { projectXml ->
-						projectXml.description = 'This build is for test2'
-					}
+			server servers.test2, {
+				name 'Build for test2' // optional
+				xml override { projectXml ->
+					projectXml.description = 'This build is for test2'
 				}
+			}
 				
-				definition {
-					name 'Build job'
-					xml file('config.xml')
-				}
+			definition {
+				name 'Build job'
+				xml file('config.xml')
 			}
 		}
 	}
+}
 ```
 Note that server-specific configurations are always applied last.  For instance, if you had a job that used a template and then overrode the template, those overrides would be evaluated first (regardless of order in the script) and the server-specific overrides would occur last.
 
