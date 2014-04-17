@@ -227,6 +227,7 @@ jenkins {
 ```
 This finds files in the "jenkins" sub-directory with a "dsl" extension and configures jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
 ```groovy
+// DSL File Example
 job {
 	name 'Build Job'
 	customWorkspace '/workspaces/build'
@@ -337,7 +338,20 @@ jenkins {
 	}	
 }
 ```
-Views can also be configured via dsl files or as part of the multiple job dsl block as well.
+Views can also be configured via dsl files or as part of the multiple job dsl block using standard jenkins-job-dsl much like jobs. 
+```groovy
+// DSL file example
+view {
+	name "Even jobs"
+	jobs {
+		name "Build Job 2" 			
+	} 
+	columns {
+		name()
+		buildButton()
+	}			
+}
+``` 
 
 Configuration
 =============
