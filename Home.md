@@ -34,12 +34,12 @@ jenkins {
 	jobs {
 		test {
 			server servers.testing
-       			definition {
-       				name "Build ${project.name}" //optional
-       				xml file('config.xml')
-       			}
-       		}
-        }
+			definition {
+				name "Build ${project.name}" //optional
+				xml file('config.xml')
+			}
+		}
+	}
 }
 ```        			
 ## XML Manipulation	
