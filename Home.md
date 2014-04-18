@@ -142,7 +142,9 @@ jenkins {
 			server servers.testing
 			dsl {
 				customWorkspace '/workspaces/build'
-				git 'git@git.somewhere.com/build_repo'
+				scm {
+					git('git@git.somewhere.com/build_repo')
+				}
 				triggers {
 					scm '*/5 * * * *'
 				}
@@ -197,7 +199,9 @@ jenkins {
 					name "Build Job #${i}"
 					using 'build_template'
 					customWorkspace '/workspaces/build${i}'
-					git 'git@git.somewhere.com/build_repo_${i}'
+					scm {
+						git('git@git.somewhere.com/build_repo')
+					}
 				}	
 			}
 		}
@@ -260,9 +264,11 @@ jenkins {
 	dsl {
 		for (i in 1..3) {
 			job {
-				name 'Build Job ${i}'
-				customWorkspace '/workspaces/build${i}'
-				git 'git@git.somewhere.com/build_repo_${i}'
+				name "Build Job ${i}"
+				customWorkspace "/workspaces/build${i}"
+				scm {
+					git("git@git.somewhere.com/build_repo_${i}")
+				}
 				steps {
 					gradle 'clean build'
 				}
@@ -296,9 +302,11 @@ jenkins {
 	dsl {
 		for (i in 1..3) {
 			job {
-				name 'Build Job ${i}'
-				customWorkspace '/workspaces/build${i}'
-				git 'git@git.somewhere.com/build_repo_${i}'
+				name "Build Job ${i}"
+				customWorkspace "/workspaces/build${i}"
+				scm {
+					git("git@git.somewhere.com/build_repo_${i}")
+				}
 				steps {
 					gradle 'clean build'
 				}
