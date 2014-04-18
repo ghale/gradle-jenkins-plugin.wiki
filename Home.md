@@ -376,7 +376,7 @@ The following conventions are added by this plugin:
   
 	- **templates** - Definitions of jobs that can be used as templates for concrete jobs.  Each named template defines one field:
 		- **xml** - The config.xml to use as a template for defining jobs.  This field can accept a String, a File, or a Groovy MarkupBuilder closure.
-		- **dsl** - Jenkins-job-dsl closure that defines the job template.  This field can accept either a dsl file or inline dsl.  Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
+		- **dsl** - Jenkins-job-dsl closure that defines the job template.  This field can accept either a dsl File or inline dsl.  Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
   
 	- **dsl** - Jenkins-job-dsl specifying one or more jobs or views (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).  This can accept a FileCollection or a closure with inline dsl.
 	- **jobs** - Definitions of concrete jobs.  Each named job defines several fields:
@@ -384,12 +384,12 @@ The following conventions are added by this plugin:
 		- **definition** - The definition of the actual job.  This closure defines the following fields:
 			- **name** - The name of the job on the Jenkins server.  This defaults to the name of the job.  (Optional)
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
-		- **dsl** - Jenkins-job-dsl closure that defines the job.  This field can accept either a dsl file or inline dsl. Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
+		- **dsl** - Jenkins-job-dsl closure that defines the job.  This field can accept either a dsl File or inline dsl. Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
 		- **type** - When specifying the job definition via dsl, this represents the job type.  Valid types are Freeform (default), BuildFlow, Multijob and Maven. (Optional)
 	- **views** - Definitions of concrete views.  Each named view defines several fields:
  		- **server** - The server the view should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the view to be applied to multiple servers.
 		- **xml** - The config.xml that defines the view.  This field accepts a String or a File.
-		- **dsl** - Jenkins-job-dsl closure that defines the view.  This field can accept either a dsl file or inline dsl.  Inline dsl here should conform to the contents of a "view { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference).
+		- **dsl** - Jenkins-job-dsl closure that defines the view.  This field can accept either a dsl File or inline dsl.  Inline dsl here should conform to the contents of a "view { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference).
 		- **type** - When specifying the view definition via dsl, this represents the view type.  Valid view types are ListView (default) and BuildPipelineView. (Optional)
 
 # Tasks
