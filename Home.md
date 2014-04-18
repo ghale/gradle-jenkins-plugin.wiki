@@ -14,8 +14,7 @@ buildscript {
         }
 }
 ```
-Examples
-========
+# Examples
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 ```groovy
 apply plugin: 'jenkins'
@@ -229,7 +228,7 @@ jenkins {
 	dsl fileTree('jenkins').include('*.dsl')	
 }
 ```
-The above example finds files in the "jenkins" sub-directory with a "dsl" extension and configures jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
+The above example finds files in the "jenkins" sub-directory with a "dsl" extension and configures the jobs defined in each.  The dsl files would be in the format of standard jenkins-job-dsl:
 ```groovy
 // DSL File Example
 job {
@@ -245,9 +244,9 @@ job {
 	}
 }
 ```
-Note that when loading job definitions from dsl files, the jenkins job name is the same as the name specified in the dsl.  Also, there is no way to specify the server for each job, so a defaultServer must be provided.
+Note that when loading job definitions from dsl files, the job name is the name specified by the dsl (e.g. after applying the dsl file example above, the job could be accessed as jenkins.jobs.'Build Job').  Also, there is no way in jenkins-job-dsl to specify the server for each job, so a defaultServer _must_ be provided when using the multiple job dsl form.
 
-Similarly, multiple jobs can be defined with standard jenkins-job-dsl using inline dsl rather than files:
+Similarly, multiple jobs can be defined with standard jenkins-job-dsl using inline dsl rather than separate files:
 ```groovy
 jenkins {
 	servers {
@@ -321,8 +320,11 @@ jenkins {
 			server servers.testing // Optional
 			dsl {
 				jobs {
-					name "Build Job 1" 			
-					name "Build Job 3"
+					names(
+						(1..jenkins.jobs.size())
+							.findAll { it%2 != 0 }
+							.collect { "Build Job ${it}" } as String[]
+					)
 				} 			
 				columns {
 					name()
@@ -335,7 +337,11 @@ jenkins {
 			server servers.testing // Optional
 			dsl {
 				jobs {
-					name "Build Job 2" 			
+					names(
+						(1..jenkins.jobs.size())
+							.findAll { it%2 == 0 }
+							.collect { "Build Job ${it}" } as String[]
+					) 			
 				} 
 				columns {
 					name()
@@ -387,7 +393,7 @@ The following conventions are added by this plugin:
 		- **dsl** - Jenkins-job-dsl closure that defines the job.  This field can accept either a dsl File or inline dsl. Inline dsl here should conform to the contents of a "job { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).
 		- **type** - When specifying the job definition via dsl, this represents the job type.  Valid types are Freeform (default), BuildFlow, Multijob and Maven. (Optional)
 	- **views** - Definitions of concrete views.  Each named view defines several fields:
- 		- **server** - The server the view should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the view to be applied to multiple servers.
+ 		- **server** - The server the view should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the view to be applied to multiple servers. (Optional)
 		- **xml** - The config.xml that defines the view.  This field accepts a String or a File.
 		- **dsl** - Jenkins-job-dsl closure that defines the view.  This field can accept either a dsl File or inline dsl.  Inline dsl here should conform to the contents of a "view { }" closure in jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference).
 		- **type** - When specifying the view definition via dsl, this represents the view type.  Valid view types are ListView (default) and BuildPipelineView. (Optional)
@@ -401,7 +407,7 @@ The plugin applies four tasks to the project.
 - **validateJenkinsJobs** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
 
 ### Updating Jobs
-By default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  If a job has not been edited in any way, subsequent runs of the update task will skip the update for that job.  In general, though, any time a job has been edited in Jenkins after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as different (even if it is functionally the same) and the plugin will update the job.
+By default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  It does this by testing if the job xml is "similar" to the live configuration xml (i.e. it has the same elements, attributes and values).  If a job has not been edited in any way after it has been uploaded, subsequent runs of the update task will find no differences and skip the update for that job.  However, if changes are being made to jobs through the Jenkins gui after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as a difference (even if the job is functionally the same) and the plugin will update the job.
 
 This up-to-date check can be overridden by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").  With this property set, all jobs will be updated regardless of whether they have been changed or not.
 
@@ -412,7 +418,7 @@ By default, the validateJenkinsJobs task causes a build failure whenever a diffe
 validateJenkinsJobs.failOnDifference = false
 ```
 
-At normal log levels, this task only outputs information about any jobs that do not match the configuration.  For additional information, including details about each difference as well as jobs that do match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
+At normal log levels, the validateJenkinsJobs task only outputs information about any jobs that do _not_ match the configuration.  For additional information, including details about each difference as well as information on which jobs _do_ match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
  
 ### Retiring Jobs
 As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
