@@ -318,7 +318,7 @@ jenkins {
 
 	views {
 		"Odd jobs" {
-			server servers.testing \\ Optional
+			server servers.testing // Optional
 			dsl {
 				jobs {
 					name "Build Job 1" 			
@@ -332,7 +332,7 @@ jenkins {
 		}
 
 		"Even jobs" {
-			server servers.testing \\ Optional
+			server servers.testing // Optional
 			dsl {
 				jobs {
 					name "Build Job 2" 			
