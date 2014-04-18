@@ -31,8 +31,8 @@ jenkins {
         }
 	        
         defaultServer servers.testing // optional
-        jobs {
-       		test {
+	jobs {
+		test {
 			server servers.testing
        			definition {
        				name "Build ${project.name}" //optional
