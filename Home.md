@@ -291,9 +291,7 @@ jenkins {
 	servers {
 	        testing {
 	                url 'http://jenkins.somewhere.com:8080'
-	                secure true         // optional
-	                username "testuser" // optional
-	                password "testpass" // optional
+	                secure false
 	        }
 	}
 
@@ -320,6 +318,7 @@ jenkins {
 
 	views {
 		"Odd jobs" {
+			server servers.testing \\ Optional
 			dsl {
 				jobs {
 					name "Build Job 1" 			
@@ -333,6 +332,7 @@ jenkins {
 		}
 
 		"Even jobs" {
+			server servers.testing \\ Optional
 			dsl {
 				jobs {
 					name "Build Job 2" 			
@@ -380,7 +380,7 @@ The following conventions are added by this plugin:
   
 	- **dsl** - Jenkins-job-dsl specifying one or more jobs or views (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).  This can accept a FileCollection or a closure with inline dsl.
 	- **jobs** - Definitions of concrete jobs.  Each named job defines several fields:
-		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the job to be applied to multiple servers.  You can also add a closure argument to do server-specific configuration.  The closure has the same configuration as the closure for definition below.(Optional) 
+		- **server** - The server the job should be applied to and the job definition.  If the server is not configured it will use the server defined by defaultServer.  Multiple "server" declarations causes the job to be applied to multiple servers.  You can also add an xml manipulation closure argument to do server-specific configuration.  (Optional) 
 		- **definition** - The definition of the actual job.  This closure defines the following fields:
 			- **name** - The name of the job on the Jenkins server.  This defaults to the name of the job.  (Optional)
 			- **xml** - The config.xml that defines the job.  This field accepts a String, a File, or a Groovy MarkupBuilder closure.  Additionally, if a template is defined, you can use the override method on the template which accepts a closure to manipulate the content.  The GPathResult from an XMLSlurper is passed to the closure for manipulation.  See http://groovy.codehaus.org/Updating+XML+with+XmlSlurper for info on using XMLSlurper GPathResults to manipulate xml.
@@ -401,9 +401,9 @@ The plugin applies four tasks to the project.
 - **validateJenkinsJobs** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
 
 ### Updating Jobs
-As of version 0.4.0, by default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  If a job has not been edited in any way, subsequent runs of the update task will skip the update for that job.  In general, though, any time a job has been edited in Jenkins after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as different (even if it is functionally the same) and the plugin will update the job.
+By default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  If a job has not been edited in any way, subsequent runs of the update task will skip the update for that job.  In general, though, any time a job has been edited in Jenkins after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as different (even if it is functionally the same) and the plugin will update the job.
 
-This up-to-date check can be overridden by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").  With this property set, all jobs will be updated regardless of whether they have been changed or not (i.e. pre-0.4.0 behavior).
+This up-to-date check can be overridden by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").  With this property set, all jobs will be updated regardless of whether they have been changed or not.
 
 ### Validating Jobs
 By default, the validateJenkinsJobs task causes a build failure whenever a difference is found.  If, however, one wants to run this task for informational purposes, but not have it fail on differences, this behavior can be overridden:
@@ -442,35 +442,6 @@ Views can also be retired:
 		deleteView(jenkins.views."Build View")
 	}
 ```
-### Overriding job xml
-The template example above shows how you can override templates to customize the configuration for a job.  A job can also override its own xml in order to incrementally customize the xml.  This can be useful for configuring jobs in a clean and modular fashion.  Example:
-```groovy
-	jenkins {
-		...
-		jobs {
-			job1 {
-				server servers.test1
-				definition {
-					name "Build job1"
-					xml templates.build.override { projectXml ->
-						projectXml.customWorkspace = "/build/${branchName}/${project.name}"
-					}
-				}
-			}
-		}
-	}
-	...
-	jenkins.jobs.job1.definition.xml override { projectXml ->
-		projectXml.scm.userRemoteConfigs.'hudson.plugins.git.UserRemoteConfig'.url = "git@gitserver:${project.name}.git"
-	} 
-	...
-	jenkins.jobs.findAll { it.name.startsWith("Build" }.each { job ->
-		job.definition.xml override { projectXml ->
-			projectXml.disabled = 'true'
-		}
-	}
-```
-Overrides are processed in the order they are evaluated during the gradle configuration phase.  This makes it possible to have one override operate on the xml generated from a previous override.  It also makes it possible to mistakenly produce different xml by re-ordering overrides within the build script.
 
 ### Filtering by job
 You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
