@@ -321,6 +321,7 @@ jenkins {
 			dsl {
 				jobs {
 					names(
+						// Build Job 1, Build Job 3
 						(1..jenkins.jobs.size())
 							.findAll { it%2 != 0 }
 							.collect { "Build Job ${it}" } as String[]
@@ -338,6 +339,7 @@ jenkins {
 			dsl {
 				jobs {
 					names(
+						// Build Job 2
 						(1..jenkins.jobs.size())
 							.findAll { it%2 == 0 }
 							.collect { "Build Job ${it}" } as String[]
