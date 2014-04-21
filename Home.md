@@ -199,7 +199,7 @@ jenkins {
 					using 'build_template'
 					customWorkspace '/workspaces/build${i}'
 					scm {
-						git('git@git.somewhere.com/build_repo')
+						git('git@git.somewhere.com/build_repo_${i}')
 					}
 				}	
 			}
