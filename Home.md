@@ -20,16 +20,16 @@ This first example shows a very simple case where the jenkins job is stored as a
 apply plugin: 'jenkins'
 	
 jenkins {
-        servers {
-                testing {
-                        url 'http://jenkins.somewhere.com:8080'
-                        secure true         // optional
-                        username "testuser" // optional
-                        password "testpass" // optional
-                }
-        }
+	servers {
+		testing {
+			url 'http://jenkins.somewhere.com:8080'
+			secure true         // optional
+			username "testuser" // optional
+			password "testpass" // optional
+		}
+	}
 	        
-        defaultServer servers.testing // optional
+	defaultServer servers.testing // optional
 	jobs {
 		test {
 			server servers.testing
