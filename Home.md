@@ -6,7 +6,6 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
 ```groovy
 buildscript {
         repositories { 
-                mavenCentral()
                 jcenter() 
         }
         dependencies {
