@@ -414,11 +414,11 @@ The plugin applies the following tasks to the project:
 - **validateJenkinsJobs** - (Deprecated) Same as validateJenkinsItems.
 
 The plugin also applies the following task rules:
-- **updateJenkinsItems<server>** - Like updateJenkinsItems, but only updates items on the server specified.
-- **deleteJenkinsItems<server>** - Like deleteJenkinsItems, but only deletes items on the server specified.
-- **dumpJenkinsItems<server>** - Like dumpJenkinsItems, but only dumps items for the server specified.
-- **dumpRemoteJenkinsItems<server>** - Like dumpRemoteJenkinsItems, but only dumps items from the server specified.
-- **validateJenkinsItems<server>** - Like validateJenkinsItems, but only validates against the server specified.
+- **updateJenkinsItems\<server\>** - Like updateJenkinsItems, but only updates items on the server specified.
+- **deleteJenkinsItems\<server\>** - Like deleteJenkinsItems, but only deletes items on the server specified.
+- **dumpJenkinsItems\<server\>** - Like dumpJenkinsItems, but only dumps items for the server specified.
+- **dumpRemoteJenkinsItems\<server\>** - Like dumpRemoteJenkinsItems, but only dumps items from the server specified.
+- **validateJenkinsItems\<server\>** - Like validateJenkinsItems, but only validates against the server specified.
 
 ### Updating Items
 By default, the plugin will attempt to determine if an item is different from the configuration that would be uploaded.  It does this by testing if the item's xml is "similar" to the live configuration xml (i.e. it has the same elements, attributes and values).  If an item has not been edited in any way after it has been uploaded, subsequent runs of the update task will find no differences and skip the update for that item.  However, if changes are being made to items through the Jenkins gui after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as a difference (even if the job is functionally the same) and the plugin will update the item anyways.
