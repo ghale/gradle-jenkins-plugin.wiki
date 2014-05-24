@@ -520,11 +520,13 @@ Changelog
 * Issue #27: Refactor task names to use <action>JenkinsItems 
 * Issue #34: Restful calls do not use full url
 * Added dumpRemoteJenkinsItems task to allow comparison of remote jobs to the local model
+
 See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.1.0).
 
 ### 1.0.0 (04/16/14)
 - Issue #9: Add support for adding views to jenkins
 - Issue #20: Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience (Thanks to @sgoings for proposing this idea!)
+
 See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.0.0).
 
 ### 0.4.0 (01/10/14)
