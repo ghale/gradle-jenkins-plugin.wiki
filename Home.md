@@ -1,4 +1,4 @@
-This plugin allows you to maintain jenkins job configurations in source control and apply them to a Jenkins server via gradle.  Jobs can be stored as straight xml files, xml strings, markup builder closures or as jenkins-job-dsl.  Job templates can be defined that can then be manipulated such that multiple jobs can be generated off of a single template definition.
+This plugin allows you to maintain jenkins configurations in source control and apply them to a Jenkins server via gradle.  Jobs and views can be stored as straight xml files, xml strings, markup builder closures or as jenkins-job-dsl.  Job templates can be defined that can then be manipulated such that multiple jobs can be generated off of a single template definition.
 
 Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control. The xml could then be manipulated at runtime to customize the job based on values from the gradle configuration, configure multiple jobs and/or apply them to multiple servers.  Additionally, purely programmatic configuration of a job is also possible using dsl.
   
@@ -372,7 +372,7 @@ Configuration
 =============
 The following conventions are added by this plugin:
 
-- **jenkins** - The main configuration closure contains servers, templates, jobs and (optionally) a defaultServer definition.
+- **jenkins** - The main configuration closure contains servers, templates, jobs, views and (optionally) a defaultServer definition.
 	- **servers** - Definitions of jenkins servers where jobs can be applied.  Each named server can define several fields: 
 		- **url** - The url to the jenkins instance. 
 		- **username** - The username to use (must have admin privileges). (Optional)
@@ -400,58 +400,71 @@ The following conventions are added by this plugin:
 		- **type** - When specifying the view definition via dsl, this represents the view type.  Valid view types are ListView (default) and BuildPipelineView. (Optional)
 
 # Tasks
-The plugin applies five tasks to the project. 
-- **updateJenkinsJobs** - Creates or updates jobs/views on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  
-- **deleteJenkinsJobs** - Deletes jobs/views from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
-- **dumpJenkinsJobs** - Writes job config.xml files to the "jobs" directory and views to the "views" directory under buildDir ("build" by default).  This task operates on whatever jobs/views are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
-- **retireJenkinsJobs** - Deletes jobs/views specified for retirement.  This task only operates on the jobs specified.
-- **validateJenkinsJobs** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
+The plugin applies the following tasks to the project: 
+- **updateJenkinsItems** - Creates or updates jobs/views on the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs. 
+- **updateJenkinsJobs** - (Deprecated) Same as updateJenkinsItems.  
+- **deleteJenkinsItems** - Deletes jobs/views from the server(s).  This task operates on whatever jobs are specified by the job or server filters.  If no filters are applied, it operates on all jobs.
+- **deleteJenkinsJobs** - (Deprecated) Same as deleteJenkinsItems.
+- **dumpJenkinsItems** - Writes job/view configurations from the local model to files under buildDir ("build" by default).  Items are written to "${buildDir}/${server}/[jobs|views]/${itemname}.xml".  This task operates on whatever jobs/views are specified by the job or server filters.  If no filters are applied, it operates on all jobs.  By default, this task dumps xml in a human-friendly form, but this format may not import well into jenkins due to line breaks and other white space (if you attempt to import it manually).  Setting "prettyPrint = false" on this task causes the xml to be dumped in a form that should import well, but is decidedly not friendly to humans.
+- **dumpJenkinsJobs** - (Deprecated) Same as dumpJenkinsItems
+- **dumpRemoteJenkinsItems** - Like dumpJenkinsItems, but dumps configurations from the remote server(s).  Items are written to buildDir/remotes (e.g. "build/remotes) following the pattern described for dumpJenkinsItems above.
+- **retireJenkinsItems** - Deletes jobs/views specified for retirement.  This task only operates on the jobs specified.
+- **retireJenkinsJobs** - (Deprecated) Same as retireJenkinsItems.
+- **validateJenkinsItems** - Validates that the jobs on the server match the jobs configured in the gradle configuration.  Note that this an xml comparison that checks if the two documents have the same elements, attributes and content.  There are a number of situations where the jobs may function exactly the same, but the xml may differ enough for this task to show a difference.
+- **validateJenkinsJobs** - (Deprecated) Same as validateJenkinsItems.
 
-### Updating Jobs
-By default, the plugin will attempt to determine if a job is different from the job configuration that would be uploaded.  It does this by testing if the job xml is "similar" to the live configuration xml (i.e. it has the same elements, attributes and values).  If a job has not been edited in any way after it has been uploaded, subsequent runs of the update task will find no differences and skip the update for that job.  However, if changes are being made to jobs through the Jenkins gui after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as a difference (even if the job is functionally the same) and the plugin will update the job.
+The plugin also applies the following task rules:
+- **updateJenkinsItems<server>** - Like updateJenkinsItems, but only updates items on the server specified.
+- **deleteJenkinsItems<server>** - Like deleteJenkinsItems, but only deletes items on the server specified.
+- **dumpJenkinsItems<server>** - Like dumpJenkinsItems, but only dumps items for the server specified.
+- **dumpRemoteJenkinsItems<server>** - Like dumpRemoteJenkinsItems, but only dumps items from the server specified.
+- **validateJenkinsItems<server>** - Like validateJenkinsItems, but only validates against the server specified.
 
-This up-to-date check can be overridden by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").  With this property set, all jobs will be updated regardless of whether they have been changed or not.
+### Updating Items
+By default, the plugin will attempt to determine if an item is different from the configuration that would be uploaded.  It does this by testing if the item's xml is "similar" to the live configuration xml (i.e. it has the same elements, attributes and values).  If an item has not been edited in any way after it has been uploaded, subsequent runs of the update task will find no differences and skip the update for that item.  However, if changes are being made to items through the Jenkins gui after it has been uploaded, Jenkins tends to make a number of changes to the xml that will likely show up as a difference (even if the job is functionally the same) and the plugin will update the item anyways.
 
-### Validating Jobs
-By default, the validateJenkinsJobs task causes a build failure whenever a difference is found.  If, however, one wants to run this task for informational purposes, but not have it fail on differences, this behavior can be overridden:
+This up-to-date check can be overridden by setting the project property forceJenkinsJobsUpdate to 'true'.  This can be done by setting the property on the command line (i.e. "-PforceJenkinsJobsUpdate=true") or by setting this as a project property in your build script (i.e. "ext.forceJenkinsJobsUpdate = 'true'").  With this property set, all items will be updated regardless of whether they have been changed or not.
+
+### Validating Items
+By default, the validateJenkinsItems task causes a build failure whenever a difference is found.  If, however, one wants to run this task for informational purposes, but not have it fail on differences, this behavior can be overridden:
 
 ```groovy
-validateJenkinsJobs.failOnDifference = false
+validateJenkinsItems.failOnDifference = false
 ```
 
-At normal log levels, the validateJenkinsJobs task only outputs information about any jobs that do _not_ match the configuration.  For additional information, including details about each difference as well as information on which jobs _do_ match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
+At normal log levels, the validateJenkinsItems task only outputs information about any items that do _not_ match the configuration.  For additional information, including details about each difference as well as information on which items _do_ match the configuration, use the "info" log setting (i.e. the "--info" command line switch).
  
-### Retiring Jobs
-As your Jenkins jobs evolve, you may find the need to retire large numbers of old jobs.  A convenience task (retireJenkinsJobs) is provided to facilitate this programmatically.  Example:
+### Retiring Items
+As your Jenkins configuration evolves, you may find the need to retire large numbers of old items.  A convenience task (retireJenkinsItems) is provided to facilitate this programmatically.  Example:
 ```groovy
-	retireJenkinsJobs {
+	retireJenkinsItems {
 		delete(jenkins.servers.server1, "Build job1")
 		delete(jenkins.jobs.job2)
 	}
 ```
-The delete method has two forms.  The first accepts a server definition and the name of the job in Jenkins as the arguments.  The second form takes a job defined in the jenkins configuration.  The first form is most likely to be used as you would probably remove your job from the configuration prior to running this task.  Retirement of jobs can be easily hooked into updates by setting a dependency on updateJenkinsJobs.
+The delete method has two forms.  The first accepts a server definition and the name of the item in Jenkins as the arguments.  The second form takes an item defined in the jenkins configuration.  The first form is most likely to be used as you would probably remove your job from the configuration prior to running this task.  Retirement of jobs can be easily hooked into updates by setting a dependency on updateJenkinsItems.
 
-Note that retireJenkinsJobs is only a convenience task and deleting individual jobs can be done in a more general purpose fashion if necessary by overriding the DeleteJenkinsJobsTask task.  Example:
+Views can also be retired:
 ```groovy
-	import com.terrafolio.gradle.plugins.jenkins.DeleteJenkinsJobsTask
+	retireJenkinsItems {
+		deleteView(jenkins.servers.server1, "Build View")
+		deleteView(jenkins.views."Build View")
+	}
+```
+
+Note that retireJenkinsItems is only a convenience task and deleting individual jobs can be done in a more general purpose fashion if necessary by overriding the DeleteJenkinsItemsTask task.  Example:
+```groovy
+	import com.terrafolio.gradle.plugins.jenkins.DeleteJenkinsItemsTask
 	...
-	task deleteSomeJobs(type: DeleteJenkinsJobsTask) {
+	task deleteSomeJobs(type: DeleteJenkinsItemsTask) {
 		jenkins.servers.each { server ->
 			delete(server, "Some job")
 		}
 	}
 ```
 
-Views can also be retired:
-```groovy
-	retireJenkinsJobs {
-		deleteView(jenkins.servers.server1, "Build View")
-		deleteView(jenkins.views."Build View")
-	}
-```
-
-### Filtering by job
-You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the job name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the job in gradle, not the name of the project in Jenkins.  For instance:
+### Filtering by item
+You can filter which jobs are operated on by setting the "jenkinsJobFilter" property on the build to a regex matching the item name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsJobFilter="build.*").  The name the regex matches against is the name of the item in gradle, not the name of the project in Jenkins.  For instance:
 ```groovy
 	jobs {
 		build_lib_1 {
@@ -478,7 +491,7 @@ You can filter which jobs are operated on by setting the "jenkinsJobFilter" prop
 If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.*', it would match build_lib_1, build_lib_2, and build_war_1.
 
 ### Filtering by Server
-You can filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the server name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
+In addition to the task rules allowing you to perform operations on a per-server basis, you can also filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the server name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
 
 ```groovy
 	servers {
@@ -503,9 +516,16 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
+### 1.1.0 (05/24/14)
+* Issue #27: Refactor task names to use <action>JenkinsItems 
+* Issue #34: Restful calls do not use full url
+* Added dumpRemoteJenkinsItems task to allow comparison of remote jobs to the local model
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.1.0).
+
 ### 1.0.0 (04/16/14)
 - Issue #9: Add support for adding views to jenkins
 - Issue #20: Add support for jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands) to provide DSL for convenience (Thanks to @sgoings for proposing this idea!)
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.0.0).
 
 ### 0.4.0 (01/10/14)
 - Issue #5: Check existing jobs for changes before update
