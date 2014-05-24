@@ -9,7 +9,7 @@ buildscript {
                 jcenter() 
         }
         dependencies {
-                classpath('com.terrafolio:gradle-jenkins-plugin:1.0.0')
+                classpath('com.terrafolio:gradle-jenkins-plugin:1.1.0')
         }
 }
 ```
