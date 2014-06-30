@@ -9,14 +9,14 @@ buildscript {
                 jcenter() 
         }
         dependencies {
-                classpath('com.terrafolio:gradle-jenkins-plugin:1.1.0')
+                classpath('com.terrafolio:gradle-jenkins-plugin:1.2.1')
         }
 }
 ```
 # Examples
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
@@ -516,6 +516,18 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
+### 1.2.1 (06/30/13)
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.2.1).
+
+* Fixed minor regression in template support where xml file and closure form were no longer working.
+
+### 1.2.0 (06/30/14) 
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.2.0).
+
+* Support for new Gradle plugin portal.  This release changes the plugin id from 'jenkins' to 'com.terrafolio.jenkins' to comply with the new id naming scheme.
+* Refactor of class hierarchy to eliminate some anti-patterns and awkward relationships.
+* Issue #38: Support for git credentials
+
 ### 1.1.0 (05/24/14) 
 See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.1.0).
 
