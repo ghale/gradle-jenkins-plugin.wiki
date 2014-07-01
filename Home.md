@@ -5,6 +5,8 @@ Powerful use of this plugin requires intimate knowledge of a job's config.xml.  
 # Adding the Plugin
 See the [Gradle plugin portal page](http://plugins.gradle.org/plugin/com.terrafolio.jenkins) for this plugin.
 
+Note that with versions 1.2+, the plugin id has changed to a qualified form to comply with the new Gradle plugin portal (i.e. from 'jenkins' to 'com.terrafolio.jenkins').
+
 # Examples
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 ```groovy
