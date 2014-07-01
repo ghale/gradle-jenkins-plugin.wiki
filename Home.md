@@ -37,7 +37,7 @@ jenkins {
 ## XML Manipulation	
 The following gradle file demonstrates the use of templates with xml manipulation.  It uses a single template xml file (downloaded straight from <JOB_URL>/config.xml) and then generates two new jobs - one for the master branch of a git repository and one for the develop branch.  For each, it uses a closure to override the template to 1) disable the job, 2) set a custom workspace, 3) set the repository url, and 4) set the branch name in the SCM configuration. 
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
         servers {
@@ -82,7 +82,7 @@ jenkins {
 ```
 The following example shows the use of server-specific configurations.  Note that the closure added to the server directive is the same as added for job.definition.
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
@@ -119,7 +119,7 @@ Note that server-specific configurations are always applied last.  For instance,
 ## DSL Configuration
 Manipulating XML is an easy way to make simple modifications to existing job definitions, but you can also configure your jobs from scratch using jenkins-job-dsl (https://github.com/jenkinsci/job-dsl-plugin/wiki/Job-DSL-Commands).  This is done with the dsl { } configuration on the job object.  The following example shows a new job being configured with dsl:
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
@@ -156,7 +156,7 @@ The above example creates a brand new job and sets up the workspace, the scm con
 
 Similar to XML manipulation, dsl-defined jobs can be templated:
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
@@ -204,7 +204,7 @@ The above creates three jobs based on the "build_template" template and configur
 
 There is also a mutliple job form where you can store all of your job information in separate dsl scripts and load them from the file system via a dsl method on the root jenkins object.  So if you already have a lot of jenkins-job-dsl defined, you can incorporate that work directly into the gradle build.
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
@@ -277,7 +277,7 @@ jenkins {
 ## Views
 Views can also be defined and deployed to jenkins using jenkins-job-dsl.  See https://github.com/jenkinsci/job-dsl-plugin/wiki/View-Reference for view dsl reference.  For example:
 ```groovy
-apply plugin: 'jenkins'
+apply plugin: 'com.terrafolio.jenkins'
 	
 jenkins {
 	servers {
