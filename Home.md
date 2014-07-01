@@ -3,16 +3,8 @@ This plugin allows you to maintain jenkins configurations in source control and 
 Powerful use of this plugin requires intimate knowledge of a job's config.xml.  A standard use case would be to configure a job in Jenkins, download the config.xml and store it in source control. The xml could then be manipulated at runtime to customize the job based on values from the gradle configuration, configure multiple jobs and/or apply them to multiple servers.  Additionally, purely programmatic configuration of a job is also possible using dsl.
   
 # Adding the Plugin
-```groovy
-buildscript {
-        repositories { 
-                jcenter() 
-        }
-        dependencies {
-                classpath('com.terrafolio:gradle-jenkins-plugin:1.2.1')
-        }
-}
-```
+See the [Gradle plugin portal page](http://plugins.gradle.org/plugin/com.terrafolio.jenkins) for this plugin.
+
 # Examples
 This first example shows a very simple case where the jenkins job is stored as an xml file and applied to the server as is.
 ```groovy
