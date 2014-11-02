@@ -510,7 +510,7 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
-### 1.2.1 (06/30/13)
+### 1.2.1 (06/30/14)
 See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.2.1).
 
 * Fixed minor regression in template support where xml file and closure form were no longer working.
