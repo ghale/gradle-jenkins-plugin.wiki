@@ -448,11 +448,11 @@ Views can also be retired:
 
 Note that retireJenkinsItems is only a convenience task and deleting individual jobs can be done in a more general purpose fashion if necessary by overriding the DeleteJenkinsItemsTask task.  Example:
 ```groovy
-	import com.terrafolio.gradle.plugins.jenkins.DeleteJenkinsItemsTask
+	import com.terrafolio.gradle.plugins.jenkins.tasks.DeleteJenkinsItemsTask
 	...
-	task deleteSomeJobs(type: DeleteJenkinsItemsTask) {
+	task deleteSomeJobs(type: DeleteJenkinsItemsTask) { task ->
 		jenkins.servers.each { server ->
-			delete(server, "Some job")
+			task.delete(server, "Some job")
 		}
 	}
 ```
