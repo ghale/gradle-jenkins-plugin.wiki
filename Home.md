@@ -510,8 +510,13 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
+### 1.3.2 (02/21/16)
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.3.2).
+
+* Merge pull requests and upgrade versions of various dependencies.
+
 ### 1.3.1 (05/17/15)
-See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.3.0).
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.3.1).
 
 * v1.3.0 was published to the wrong maven group id.  This release publishes to the "com.terrafolio" group id to be consistent with past releases.
 
