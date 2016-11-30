@@ -510,6 +510,11 @@ If you used -PjenkinsServerFilter='test.*', it would apply any jobs set up to ru
 
 Changelog
 =========
+### 1.3.3 (11/30/16)
+See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.3.3).
+
+* Merge pull requests and upgrade version of job-dsl-core to v1.3.3.
+
 ### 1.3.2 (02/21/16)
 See [release description](https://github.com/ghale/gradle-jenkins-plugin/releases/tag/v1.3.2).
 
