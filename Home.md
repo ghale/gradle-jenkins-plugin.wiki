@@ -482,7 +482,7 @@ You can filter which jobs are operated on by setting the "jenkinsJobFilter" prop
 		}
 	}
 ```
-If you used -PjenkinsJobFilter='.*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.*', it would match build_lib_1, build_lib_2, and build_war_1.
+If you used -PjenkinsJobFilter='.\*war_1', it would match jobs build_war_1 and deploy_war_1 and only apply the changes to those jobs in Jenkins.  On the other hand, if you specified the regex as 'build_.\*', it would match build_lib_1, build_lib_2, and build_war_1.
 
 ### Filtering by Server
 In addition to the task rules allowing you to perform operations on a per-server basis, you can also filter which servers are operated on by setting the "jenkinsServerFilter" property on the build to a regex matching the server name.  The most likely case is that you will want to do this from the command line (e.g. -PjenkinsServerFilter="test.*").  For instance:
